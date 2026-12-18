@@ -1,6 +1,9 @@
 #!/usr/bin/env python3
 """Компиляция .po -> .mo (чистый Python, без msgfmt).
 
+Ограничение: поддерживаются msgid/msgstr; msgctxt и множественное
+число (plural) не обрабатываются — достаточно для фикс-каталогов плагинов.
+
 Использование: python3 tools/compile_locale.py [locale_dir]
 """
 import os

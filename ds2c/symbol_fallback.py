@@ -51,7 +51,7 @@ def build_symbol(name, ref, value, pins, fp_filter="", style="gost"):
     unit = [f'\t\t(symbol "{name}_1_1"',
             f'\t\t\t(rectangle\n\t\t\t\t(start -5 {round(top+1.25,1)})\n'
             f'\t\t\t\t(end 5 {round(bot-1.25,1)})\n\t\t\t\t{stroke}\n'
-            f'\t\t\t\t(fill\n\t\t\t\t\t(type none)\n\t\t\t\t)\n\t\t\t)')
+            f'\t\t\t\t(fill\n\t\t\t\t\t(type none)\n\t\t\t\t)\n\t\t\t)']
     y = top
     for i, (num, pname) in enumerate(pins):
         side = -1 if i % 2 == 0 else 1

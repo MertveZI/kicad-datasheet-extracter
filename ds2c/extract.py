@@ -13,7 +13,7 @@ from .pdf_extract import extract_text, extract_tables, pin_like_lines
 from .schema import JSON_SCHEMA, PartSpec
 
 
-def build_messages(text, tables, schema):
+def build_messages(text, tables, schema, max_text=12000, max_table=6000):
     t = tables[:6]
     table_txt = "\n\n".join(
         " | ".join(" | ".join(row) for row in tbl) for tbl in t) or "(none)"
@@ -23,8 +23,8 @@ def build_messages(text, tables, schema):
             "matching the provided schema. No markdown fences."},
         {"role": "user", "content":
             f"Schema:\n{json.dumps(schema, ensure_ascii=False)}\n\n"
-            f"Datasheet text:\n{text[:12000]}\n\n"
-            f"Tables:\n{table_txt[:6000]}\n\n"
+            f"Datasheet text:\n{text[:max_text]}\n\n"
+            f"Tables:\n{table_txt[:max_table]}\n\n"
             "Return PartSpec JSON: mpn, name, gost_code (GOST 2.710-81 letter code), "
             "device_type, pins[{num,name,type,unit}], package{...}, step_url."},
     ]
@@ -57,9 +57,14 @@ def cross_check(spec, text):
 
 
 def run(pdf_path, mpn=None, cfg=None):
+    cfg = cfg or {}
     text = extract_text(pdf_path)
     tables = extract_tables(pdf_path)
-    spec = parse_reply(llm_client.chat(build_messages(text, tables, JSON_SCHEMA), cfg))
+    messages = build_messages(
+        text, tables, JSON_SCHEMA,
+        max_text=cfg.get("max_text_chars", 12000),
+        max_table=cfg.get("max_table_chars", 6000))
+    spec = parse_reply(llm_client.chat(messages, cfg))
     if mpn:
         spec.mpn = mpn
     return spec, cross_check(spec, text)

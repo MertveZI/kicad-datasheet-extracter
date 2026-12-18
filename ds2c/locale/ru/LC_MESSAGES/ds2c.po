@@ -46,3 +46,6 @@ msgstr "3D-модель: %s"
 
 msgid "(empty)"
 msgstr "(пусто)"
+
+msgid "Datasheet extractor"
+msgstr "Экстрактор даташита"

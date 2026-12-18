@@ -46,3 +46,6 @@ msgstr "3D model: %s"
 
 msgid "(empty)"
 msgstr "(empty)"
+
+msgid "Datasheet extractor"
+msgstr "Datasheet extractor"

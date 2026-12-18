@@ -31,10 +31,12 @@ def _table_libs():
 
 def _source_libs(cfg):
     libs = list(cfg.get("source_libraries", []))
-    for pretty in glob.glob(os.path.expanduser("~/kicad-gost/**/*.pretty"),
-                            recursive=True):
-        if pretty not in libs:
-            libs.append(pretty)
+    home = os.path.expanduser("~/kicad-gost")
+    for depth in (1, 2, 3):  # ограничена глубина, рекурсивный glob по ~ дорог
+        pattern = "/".join(["*"] * depth) + ".pretty"
+        for pretty in glob.glob(os.path.join(home, pattern)):
+            if pretty not in libs:
+                libs.append(pretty)
     return libs or ["(none)"]
 
 
@@ -196,7 +198,7 @@ class Ds2cDialog(wx.Dialog):
             else [("1", ""), ("2", "")]
         tgt = cfg["target_library"]
         if not tgt or tgt == "(none)":
-            wx.MessageBox(_("Target library not selected"), "Datasheet extractor")
+            wx.MessageBox(_("Target library not selected"), _("Datasheet extractor"))
             return
         fp = find_footprint(cfg["source_library"],
                             spec.package.name if spec else "")
@@ -211,5 +213,5 @@ class Ds2cDialog(wx.Dialog):
         msg += "\n" + _("3D model: %s") % (m3d or _("(empty)"))
         if report:
             msg += "\n" + "; ".join(report)
-        wx.MessageBox(msg, "Datasheet extractor")
+        wx.MessageBox(msg, _("Datasheet extractor"))
         event.Skip()
