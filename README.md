@@ -1,52 +1,51 @@
 # kicad-datasheet-extracter
 
-Извлечение структуры компонента из даташита (PDF) в PartSpec — первый этап
-пайплайна **datasheet-to-component** (символ ГОСТ/generic + SPICE + посадочное место
-+ 3D-модель). Дизайн — [docs/DESIGN.md](docs/DESIGN.md).
+Извлечение PartSpec из даташита (PDF) для пайплайна ЕСКД: пины, корпус, ГОСТ-код,
+типы выводов. Два режима: headless CLI с LLM-эндпоинтом и интеграция с харнессом
+(DSH/Claude) через скилл и MCP-совместимый интерфейс.
 
-## Состав (этап 1)
+## Возможности
 
-| Модуль | Что делает |
+- **PDF → текст/таблицы** (pymupdf) + regex-кандидаты выводов
+- **PartSpec** (dataclasses): mpn, gost_code (ГОСТ 2.710-81), device_type,
+  пины (num/name/type/unit), корпус (DIP/SOIC/… с размерами)
+- **Cross-check**: сверка извлечённых пинов с текстом даташита, отчёт о расхождениях
+- **Режимы**: `api` (OpenAI-compatible эндпоинт) и `harness` (модель харнесса
+  извлекает по скиллу `skills/datasheet-to-component.md`)
+- **Стили символов**: gost (OpenGost) / generic (KiCad Font) — согласованы с
+  kicad-gost-wizard (сверка в CI)
+
+## Быстрый старт
+
+```bash
+pip3 install --user pymupdf
+
+# headless: LLM-эндпоинт
+DS2C_LLM_BASE=http://127.0.0.1:8000/v1 \
+  python3 -c "from ds2c.extract import extract; print(extract('datasheet.pdf'))"
+
+# harness: скилл для агента
+# см. skills/datasheet-to-component.md (процедура извлечения по шагам)
+```
+
+## Структура
+
+| Путь | Назначение |
 |---|---|
-| [ds2c/schema.py](ds2c/schema.py) | PartSpec/Pin/Package (dataclasses, без зависимостей) + JSON_SCHEMA для валидации харнессом |
-| [ds2c/pdf_extract.py](ds2c/pdf_extract.py) | PyMuPDF: текст, таблицы, regex-кандидаты pin-строк |
-| [ds2c/llm_client.py](ds2c/llm_client.py) | OpenAI-compatible клиент на urllib; env `DS2C_LLM_BASE/KEY/MODEL` или `ds2c.json` |
-| [ds2c/extract.py](ds2c/extract.py) | пайплайн ingest→extract→cross-check + CLI |
-| [skills/datasheet-to-component.md](skills/datasheet-to-component.md) | скилл для харнессов (режим harness) |
+| `ds2c/schema.py` | модель PartSpec + валидация |
+| `ds2c/pdf_extract.py` | текст/таблицы/пины из PDF |
+| `ds2c/llm_client.py` | OpenAI-compatible клиент (env-конфиг) |
+| `ds2c/extract.py` | пайплайн извлечения + cross-check |
+| `ds2c/symbol_fallback.py` | стили символов (зеркало gost-wizard) |
+| `ds2c/plugin.py` | KiCad ActionPlugin (wx-мастер) |
+| `skills/datasheet-to-component.md` | скилл для харнессов |
+| `tools/check_styles_sync.py` | сверка стилей с kicad-gost-wizard (CI) |
 
-## GUI-плагин (Tools → Datasheet extractor)
+## Зависимости
 
-Меню настроек (сохраняется в `ds2c-shared.json`):
+Внешних репозиториев нет (см. [DEPENDENCIES.md](DEPENDENCIES.md)); python: `pymupdf`.
+LLM-эндпоинт настраивается через `DS2C_LLM_BASE/KEY/MODEL` или `ds2c.json`.
 
-- **Language** — en (дефолт) / ru
-- **Harness** — выбор харнесса (`dsh`, `claude`) или `none (API)` с ручным вводом
-  API-эндпоинта
-- **Source library (footprints + 3D)** — список библиотек, откуда берутся посадочное
-  место и 3D-модели; **не найдено → оставляется пустым**
-- **Target library** — библиотека, куда добавляется компонент (значения из
-  sym-lib-table + целевая библиотека, выбранная в gost_wizard)
-- **Symbol wizard** — какой визард генерирует УГО (`gost_wizard:gost`,
-  `gost_wizard:generic`, `fallback`)
+## Лицензия
 
-Пайплайн Run: extract (при заданном API+PDF) → символ через выбранный визард в
-target library → поиск footprint/3D в source library (иначе пусто) → отчёт.
-
-## Режимы
-
-- **api** — плагин сам ходит в LLM:
-  `python3 -m ds2c.extract datasheet.pdf --mpn LM358 --json spec.json`
-- **harness** — харнесс извлекает сам по скиллу, валидирует по JSON_SCHEMA,
-  передаёт PartSpec в генераторы (этапы 2+)
-
-## Проверено (этап 1)
-
-- schema round-trip (PartSpec → dict → PartSpec)
-- pdf_extract на сгенерированном PDF (текст/таблицы/pin-строки)
-- cross_check: LLM-пины сверяются с текстом, расхождения в отчёт
-  (на тесте поймал намеренный лишний пин «GHOST»)
-
-## Дальше (этапы 2+)
-
-symbol_gen (gost_wizard backend), spice_gen, footprint_gen (локальная библиотека),
-model3d (локальный каталог/реестр), validate/assembly, KiCad ActionPlugin GUI,
-MCP-tools. См. план в docs/DESIGN.md.
+MIT — см. [LICENSE](LICENSE).
