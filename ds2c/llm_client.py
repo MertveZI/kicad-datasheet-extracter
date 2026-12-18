@@ -5,6 +5,7 @@
 """
 import json
 import os
+import urllib.error
 import urllib.request
 
 
@@ -36,7 +37,12 @@ def chat(messages, cfg=None, temperature=0.1, timeout=120):
         cfg["base"].rstrip("/") + "/chat/completions",
         data=body,
         headers={"Content-Type": "application/json",
-                 **({"Authorization": "Bearer " + cfg["key"]} if cfg["key"] else {})})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = json.load(resp)
+                 **({"Authorization": "Bearer " + cfg.get("key", "")} if cfg.get("key") else {})})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            data = json.load(resp)
+    except urllib.error.HTTPError as exc:
+        raise RuntimeError(f"LLM endpoint HTTP {exc.code}: {exc.reason}")
+    except (urllib.error.URLError, OSError) as exc:
+        raise RuntimeError(f"LLM endpoint недоступен: {exc}")
     return data["choices"][0]["message"]["content"]

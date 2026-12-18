@@ -102,6 +102,11 @@ def find_3d(cfg, mpn):
     return ""
 
 
+
+def _choice_str(choice):
+    sel = choice.GetSelection()
+    return choice.GetString(sel) if sel != wx.NOT_FOUND else ""
+
 class Plugin(pcbnew.ActionPlugin):
 
     def defaults(self):
@@ -175,8 +180,8 @@ class Ds2cDialog(wx.Dialog):
             "api": self.f_api.GetValue(),
             "last_pdf": self.f_pdf.GetValue(),
             "last_mpn": self.f_mpn.GetValue(),
-            "source_library": self.f_src.GetString(self.f_src.GetSelection()),
-            "target_library": self.f_tgt.GetString(self.f_tgt.GetSelection()),
+            "source_library": _choice_str(self.f_src),
+            "target_library": _choice_str(self.f_tgt),
             "wizard": ["gost_wizard:gost", "gost_wizard:generic", "fallback"][
                 self.f_wizard.GetSelection()],
         })

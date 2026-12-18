@@ -7,7 +7,10 @@ def _doc(path):
         import pymupdf
     except ImportError:
         import fitz as pymupdf
-    return pymupdf.open(path)
+    try:
+        return pymupdf.open(path)
+    except Exception as exc:
+        raise RuntimeError(f"не могу открыть PDF: {exc}")
 
 
 def extract_text(path, max_pages=40):

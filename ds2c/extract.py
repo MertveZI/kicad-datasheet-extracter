@@ -35,7 +35,10 @@ def parse_reply(reply):
     if txt.startswith("```"):
         txt = re.sub(r"^```[a-z]*\n", "", txt)
         txt = re.sub(r"\n```$", "", txt)
-    return PartSpec.from_dict(json.loads(txt))
+    try:
+        return PartSpec.from_dict(json.loads(txt))
+    except json.JSONDecodeError:
+        raise ValueError(f"ответ LLM не является JSON: {txt[:120]!r}")
 
 
 def cross_check(spec, text):
