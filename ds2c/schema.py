@@ -49,7 +49,9 @@ class PartSpec:
 
     @classmethod
     def from_dict(cls, d):
-        pins = [Pin(**p) for p in d.get("pins", []) if p.get("num")]
+        pins = [Pin(**{k: v for k, v in p.items()
+                       if k in Pin.__dataclass_fields__})
+                for p in d.get("pins", []) if p.get("num")]
         pkg = Package(**{k: v for k, v in d.get("package", {}).items()
                          if k in Package.__dataclass_fields__})
         rest = {k: v for k, v in d.items() if k not in ("pins", "package")}

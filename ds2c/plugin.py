@@ -42,10 +42,17 @@ def _gen_module(wizard):
     if wizard.startswith("fallback"):
         from . import symbol_fallback as gen
         return gen
-    try:
-        from gost_wizard import gen
-    except ImportError:
-        from . import symbol_fallback as gen
+    # грузим gen.py напрямую из каталога плагина gost_wizard: импорт пакета
+    # запустил бы его __init__ с Plugin().register() повторно (fatal в KiCad)
+    import importlib.util
+    plug_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    gen_path = os.path.join(plug_dir, "gost_wizard", "gen.py")
+    if os.path.exists(gen_path):
+        spec = importlib.util.spec_from_file_location("gost_wizard_gen", gen_path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    from . import symbol_fallback as gen
     return gen
 
 
@@ -59,6 +66,28 @@ def find_footprint(src_lib, pkg_name):
         if pkg_name.lower() in os.path.basename(mod).lower():
             return os.path.splitext(os.path.basename(mod))[0]
     return ""
+
+
+def _attach_footprint(src_lib, fp_name, tgt_sym, m3d):
+    """Копирует найденный .kicad_mod в target .pretty и при необходимости
+    прописывает в него 3D-модель. Не найдено/не скопировано — компонент остаётся
+    без посадочного места (пусто)."""
+    import shutil
+    src_mod = os.path.join(src_lib, fp_name + ".kicad_mod")
+    if not os.path.exists(src_mod):
+        return ""
+    tgt_pretty = tgt_sym.replace(".kicad_sym", ".pretty")
+    os.makedirs(tgt_pretty, exist_ok=True)
+    dst = os.path.join(tgt_pretty, fp_name + ".kicad_mod")
+    shutil.copyfile(src_mod, dst)
+    if m3d:
+        text = open(dst, encoding="utf-8").read().rstrip()
+        model = (f'\n  (model "{m3d}"\n    (offset (xyz 0 0 0))\n'
+                 f'    (scale (xyz 1 1 1))\n    (rotate (xyz 0 0 0))\n  )\n')
+        text = text[:-1].rstrip() + model + ")\n" if text.endswith(")") \
+            else text + model + ")\n"
+        open(dst, "w", encoding="utf-8").write(text)
+    return dst
 
 
 def find_3d(cfg, mpn):
@@ -169,12 +198,14 @@ class Ds2cDialog(wx.Dialog):
         if not tgt or tgt == "(none)":
             wx.MessageBox(_("Target library not selected"), "Datasheet extractor")
             return
-        gen.ensure_lib(tgt)
-        gen.append_symbol(tgt, gen.build_symbol(
-            name, ref, mpn, pins, "", style))
         fp = find_footprint(cfg["source_library"],
                             spec.package.name if spec else "")
         m3d = find_3d(cfg, mpn)
+        gen.ensure_lib(tgt)
+        gen.append_symbol(tgt, gen.build_symbol(
+            name, ref, mpn, pins, fp, style))
+        if fp:
+            _attach_footprint(cfg["source_library"], fp, tgt, m3d)
         msg = _("Symbol added: %s") % name
         msg += "\n" + _("Footprint: %s") % (fp or _("(empty)"))
         msg += "\n" + _("3D model: %s") % (m3d or _("(empty)"))
