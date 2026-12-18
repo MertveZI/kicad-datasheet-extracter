@@ -40,12 +40,15 @@ def parse_reply(reply):
 
 def cross_check(spec, text):
     """Сверка pin-таблицы LLM с regex-извлечением по тексту; отчёт о расхождениях."""
-    found = dict(pin_like_lines(text))
+    found = {}
+    for num, name in pin_like_lines(text):
+        found.setdefault(num, name)  # первое совпадение = описание выводов
+    norm = lambda s: s.strip().lower().replace("с", "c")
     report = []
     for p in spec.pins:
         if p.num in found:
-            llm_name = (p.name or "").strip().lower()
-            pdf_name = found[p.num].strip().lower()
+            llm_name = norm(p.name or "")
+            pdf_name = norm(found[p.num])
             if llm_name and pdf_name and llm_name not in pdf_name and pdf_name not in llm_name:
                 report.append(f"pin {p.num}: LLM «{p.name}» vs text «{found[p.num]}»")
         else:
