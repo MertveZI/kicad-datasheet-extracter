@@ -1,0 +1,48 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Language"
+msgstr "Язык"
+
+msgid "Harness"
+msgstr "Харнесс"
+
+msgid "API endpoint"
+msgstr "API-эндпоинт"
+
+msgid "Datasheet PDF"
+msgstr "Даташит PDF"
+
+msgid "MPN"
+msgstr "MPN"
+
+msgid "Source library (footprints + 3D)"
+msgstr "Исходная библиотека (footprints + 3D)"
+
+msgid "Target library"
+msgstr "Целевая библиотека"
+
+msgid "Symbol wizard"
+msgstr "Визард УГО"
+
+msgid "Run"
+msgstr "Запуск"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Target library not selected"
+msgstr "Целевая библиотека не выбрана"
+
+msgid "Symbol added: %s"
+msgstr "Символ добавлен: %s"
+
+msgid "Footprint: %s"
+msgstr "Посадочное место: %s"
+
+msgid "3D model: %s"
+msgstr "3D-модель: %s"
+
+msgid "(empty)"
+msgstr "(пусто)"

@@ -1,0 +1,48 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Language"
+msgstr "Language"
+
+msgid "Harness"
+msgstr "Harness"
+
+msgid "API endpoint"
+msgstr "API endpoint"
+
+msgid "Datasheet PDF"
+msgstr "Datasheet PDF"
+
+msgid "MPN"
+msgstr "MPN"
+
+msgid "Source library (footprints + 3D)"
+msgstr "Source library (footprints + 3D)"
+
+msgid "Target library"
+msgstr "Target library"
+
+msgid "Symbol wizard"
+msgstr "Symbol wizard"
+
+msgid "Run"
+msgstr "Run"
+
+msgid "Cancel"
+msgstr "Cancel"
+
+msgid "Target library not selected"
+msgstr "Target library not selected"
+
+msgid "Symbol added: %s"
+msgstr "Symbol added: %s"
+
+msgid "Footprint: %s"
+msgstr "Footprint: %s"
+
+msgid "3D model: %s"
+msgstr "3D model: %s"
+
+msgid "(empty)"
+msgstr "(empty)"

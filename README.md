@@ -14,6 +14,23 @@
 | [ds2c/extract.py](ds2c/extract.py) | пайплайн ingest→extract→cross-check + CLI |
 | [skills/datasheet-to-component.md](skills/datasheet-to-component.md) | скилл для харнессов (режим harness) |
 
+## GUI-плагин (Tools → Datasheet extractor)
+
+Меню настроек (сохраняется в `ds2c-shared.json`):
+
+- **Language** — en (дефолт) / ru
+- **Harness** — выбор харнесса (`dsh`, `claude`) или `none (API)` с ручным вводом
+  API-эндпоинта
+- **Source library (footprints + 3D)** — список библиотек, откуда берутся посадочное
+  место и 3D-модели; **не найдено → оставляется пустым**
+- **Target library** — библиотека, куда добавляется компонент (значения из
+  sym-lib-table + целевая библиотека, выбранная в gost_wizard)
+- **Symbol wizard** — какой визард генерирует УГО (`gost_wizard:gost`,
+  `gost_wizard:generic`, `fallback`)
+
+Пайплайн Run: extract (при заданном API+PDF) → символ через выбранный визард в
+target library → поиск footprint/3D в source library (иначе пусто) → отчёт.
+
 ## Режимы
 
 - **api** — плагин сам ходит в LLM:
