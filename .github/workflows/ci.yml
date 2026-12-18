@@ -12,7 +12,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install pytest pymupdf
+      - run: pip install pymupdf
       - run: python tools/compile_locale.py ds2c/locale
       - run: python tools/check_styles_sync.py _wizard/gost_wizard/gen.py ds2c/symbol_fallback.py
       - run: pytest -q tests
