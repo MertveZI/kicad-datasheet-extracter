@@ -23,8 +23,9 @@ def _stroke(st):
 
 def _prop(name, value, at, st, hide=False):
     hid = "\n\t\t\t\t(hide yes)" if hide else ""
+    font = _font(st) if st else "(font\n\t\t\t\t\t(size 1.27 1.27)\n\t\t\t\t)"
     return (f'\t\t(property "{name}" "{value}"\n\t\t\t(at {at})\n\t\t\t(effects\n'
-            f'\t\t\t\t{_font(st)}{hid}\n\t\t\t)\n\t\t)')
+            f'\t\t\t\t{font}{hid}\n\t\t\t)\n\t\t)')
 
 
 def _pin(num, name, x, y, angle):
@@ -46,8 +47,11 @@ def build_symbol(name, ref, value, pins, fp_filter="", style="gost"):
             "\t\t(exclude_from_sim no)", "\t\t(in_bom yes)", "\t\t(on_board yes)",
             _prop("Reference", ref, f"0 {round(top+2.5,1)} 0", st),
             _prop("Value", value, f"0 {round(bot-2.5,1)} 0", st),
-            _prop("Footprint", fp_filter, "0 0 0", st, hide=True),
-            _prop("ki_keywords", f"{ref} {name}", "0 0 0", st, hide=True)]
+            _prop("Footprint", "", "0 0 0", None, hide=True),
+            _prop("Datasheet", "", "0 0 0", None, hide=True),
+            _prop("Description", "", "0 0 0", None, hide=True),
+            _prop("ki_keywords", f"{ref} {name}", "0 0 0", None, hide=True),
+            _prop("ki_fp_filters", fp_filter, "0 0 0", None, hide=True)]
     unit = [f'\t\t(symbol "{name}_1_1"',
             f'\t\t\t(rectangle\n\t\t\t\t(start -5 {round(top+1.25,1)})\n'
             f'\t\t\t\t(end 5 {round(bot-1.25,1)})\n\t\t\t\t{stroke}\n'
